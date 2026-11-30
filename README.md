@@ -1,6 +1,10 @@
-# ![RIL model](docs/ril-model-logo.png)
+<h1 align="center">
+  <img src="docs/ril-model-logo.png" alt="RIL model" width="321">
+</h1>
 
 An interactive implementation of the three-compartment biokinetic model for radiation-induced lymphopenia in `ThreeCompManyTypesRecircNumerical.R`. The simulator runs in the browser without external libraries.
+
+[Try RIL model online](https://ril-model.onrender.com/).
 
 ## Local preview
 
