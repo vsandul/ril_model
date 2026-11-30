@@ -1,0 +1,9 @@
+# macOS metadata
+.DS_Store
+._*
+
+# Editor and local environment files
+*.swp
+.env
+.env.*
+!.env.example

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131219">
+  <meta name="description" content="An interactive three-compartment biokinetic model of radiation-induced lymphopenia.">
+  <title>RIL Lab · Lymphocyte Dynamics</title>
+  <link rel="stylesheet" href="./styles.css?v=2">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <img class="brand-logo" src="./ril-logo.png" alt="RIL model" width="623" height="402">
+      <button class="utility" id="about-button" type="button"><span class="info-icon" aria-hidden="true">i</span>About the model</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <h1>Lymphocyte Dynamics</h1>
+        <p>A three-compartment biokinetic model of radiation-induced lymphopenia</p>
+      </div>
+      <button class="utility reset" id="reset" type="button"><span class="reset-icon" aria-hidden="true">↺</span>Reset parameters</button>
+    </div>
+
+    <div class="workspace">
+      <aside class="panel settings" aria-labelledby="settings-title">
+        <div class="settings-heading">
+          <span class="sliders-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+          <h2 id="settings-title">Model parameters</h2>
+        </div>
+
+        <details class="settings-block" open>
+          <summary>Time</summary>
+          <div class="settings-body time-controls">
+            <div class="slider">
+              <div class="slider-heading">
+                <label for="time-T">Treatment duration</label>
+                <output id="value-T" for="time-T">5</output>
+              </div>
+              <input id="time-T" type="range" min="1" max="54" step="1" value="5">
+            </div>
+            <div class="slider">
+              <div class="slider-heading">
+                <label for="time-Tmax">Simulation duration</label>
+                <output id="value-Tmax" for="time-Tmax">54</output>
+              </div>
+              <input id="time-Tmax" type="range" min="2" max="60" step="1" value="54">
+            </div>
+            <p class="field-note" id="duration-note" hidden>Irradiation continues through the end of the simulation.</p>
+          </div>
+        </details>
+
+        <details class="settings-block">
+          <summary>Lymphocyte replenishment</summary>
+          <div class="settings-body fields" id="renewal-fields"></div>
+        </details>
+
+        <details class="settings-block" open>
+          <summary>Lymphocyte populations</summary>
+          <div class="settings-body">
+            <div class="type-count">
+              <label for="type-count">Number of types</label>
+              <div class="stepper">
+                <button type="button" id="remove-type" aria-label="Decrease number of types">−</button>
+                <input type="number" id="type-count" min="1" step="1" value="2" aria-describedby="count-note">
+                <button type="button" id="add-type" aria-label="Increase number of types">+</button>
+              </div>
+            </div>
+            <p class="field-note error count-note" id="count-note" role="status" hidden></p>
+            <div class="type-editor">
+              <label class="sr-only" for="edit-type">Lymphocyte type to edit</label>
+              <div class="select-shell"><select id="edit-type"></select></div>
+              <div class="fields type-fields" id="type-fields"></div>
+            </div>
+          </div>
+        </details>
+
+        <div class="settings-footer"><span class="live-dot" aria-hidden="true"></span>Automatic recalculation</div>
+      </aside>
+
+      <section class="analysis" aria-labelledby="plot-title">
+        <div class="panel plot-panel">
+          <div class="plot-heading">
+            <div>
+              <h2 id="plot-title">Compartment dynamics</h2>
+              <p id="units-description">1 = 100% of baseline</p>
+            </div>
+            <div class="segments" role="group" aria-label="Plot units">
+              <button type="button" id="relative" aria-pressed="true">Relative</button>
+              <button type="button" id="absolute" aria-pressed="false">Absolute</button>
+            </div>
+          </div>
+          <div class="plot-controls">
+            <div class="population-control">
+              <label for="plot-population">Population</label>
+              <div class="select-shell"><select id="plot-population"></select></div>
+            </div>
+            <fieldset class="series-controls" aria-label="Compartments to plot">
+              <label class="series-choice renewal"><input type="checkbox" id="show-renewal" checked><span>Replenishment</span></label>
+              <label class="series-choice lymph"><input type="checkbox" id="show-lymph" checked><span>Lymphatic system</span></label>
+              <label class="series-choice blood"><input type="checkbox" id="show-blood" checked><span>Blood</span></label>
+            </fieldset>
+          </div>
+          <div class="graph" id="graph">
+            <canvas id="chart" tabindex="0" aria-label="Compartment levels over time. Use the left and right arrow keys to read values."></canvas>
+            <div class="chart-tooltip" id="tooltip" hidden></div>
+            <p class="empty-chart" id="empty-chart" hidden></p>
+            <div class="sr-only" id="chart-reading" aria-live="polite"></div>
+          </div>
+          <div class="plot-footer">
+            <span class="radiation"><span aria-hidden="true"></span>Irradiation period <strong id="radiation-duration"></strong></span>
+            <span>Time (model units)</span>
+          </div>
+          <p class="plot-note" id="zero-note" role="status" hidden></p>
+        </div>
+
+        <section class="summary-section" aria-labelledby="summary-title">
+          <div class="summary-heading">
+            <h2 id="summary-title">At simulation end</h2>
+            <span id="summary-time"></span>
+          </div>
+          <div class="stats" id="stats"></div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="about">
+    <form method="dialog" class="dialog-inner">
+      <div class="dialog-heading">
+        <h2>About the model</h2>
+        <button type="submit" class="utility dialog-close" aria-label="Close">×</button>
+      </div>
+      <p>The model describes lymphocyte depletion and recovery during and after irradiation. All populations share a replenishment compartment. Each type has its own natural depletion rate, radiation-induced depletion rates, and recirculation between blood and the lymphatic system.</p>
+      <p>Selecting “All types” sums the blood and lymphatic system levels across populations. Relative mode divides each curve by its own baseline, so curves with a positive baseline start at 1.</p>
+      <p>Time, absolute levels, and rates use the original R model’s units.</p>
+    </form>
+  </dialog>
+</body>
+</html>
