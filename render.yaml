@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: ril-lab
+    name: ril-model
     runtime: static
     buildCommand: "true"
     staticPublishPath: ./public

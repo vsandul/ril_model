@@ -1,4 +1,4 @@
-# RIL Lab
+# ![RIL model](docs/ril-model-logo.png)
 
 An interactive implementation of the three-compartment biokinetic model for radiation-induced lymphopenia in `ThreeCompManyTypesRecircNumerical.R`. The simulator runs in the browser without external libraries.
 
@@ -27,4 +27,4 @@ Connect the Git repository as a [Render Blueprint](https://render.com/docs/infra
 
 ## License
 
-RIL Lab is available under the [MIT License](LICENSE).
+RIL model is available under the [MIT License](LICENSE).
